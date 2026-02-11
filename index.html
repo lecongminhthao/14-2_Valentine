@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Valentine ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins'}
+
+body{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(-45deg,#ff9a9e,#fad0c4,#fad0c4,#fbc2eb);
+background-size:400% 400%;
+animation:gradientBG 10s ease infinite;
+overflow:hidden;
+padding:15px;
+}
+
+@keyframes gradientBG{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+.container{text-align:center;color:white;width:100%;max-width:600px}
+
+h1{
+font-family:'Pacifico';
+font-size:clamp(1.8rem,4vw,3rem);
+margin-bottom:20px;
+}
+
+.cardScene{perspective:2000px;width:100%}
+
+.card{
+width:100%;
+height:clamp(220px,40vw,300px);
+position:relative;
+transform-style:preserve-3d;
+box-shadow:0 20px 50px rgba(0,0,0,0.35);
+}
+
+.cardSide{
+position:absolute;
+width:50%;
+height:100%;
+background:linear-gradient(145deg,#ffffff,#ffe6eb);
+border-radius:20px;
+transition:1s;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+font-size:clamp(20px,4vw,40px);
+}
+
+.left{left:0;transform-origin:left}
+.right{right:0;transform-origin:right}
+
+.card.open .left{transform:rotateY(-130deg)}
+.card.open .right{transform:rotateY(130deg)}
+
+.innerContent{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+padding:20px;
+color:#555;
+opacity:0;
+transition:1s;
+text-align:center;
+}
+
+.card.open .innerContent{opacity:1}
+
+.line{
+font-family:'Pacifico';
+white-space:nowrap;
+overflow:hidden;
+border-right:3px solid pink;
+width:0;
+font-size:clamp(14px,3vw,20px);
+animation:typing 3s steps(40,end) forwards;
+}
+
+.line:nth-child(1){animation-delay:1s}
+.line:nth-child(2){animation-delay:4s}
+.line:nth-child(3){animation-delay:7s}
+.line:nth-child(4){animation-delay:10s}
+
+@keyframes typing{to{width:100%}}
+
+.nextBtn{
+margin-top:15px;
+padding:10px 22px;
+border:none;
+border-radius:30px;
+background:#ffb6c1;
+color:white;
+cursor:pointer;
+font-size:clamp(14px,3vw,18px);
+}
+
+.choice{display:none;margin-top:15px}
+
+.choice button{
+padding:8px 18px;
+border:none;
+border-radius:25px;
+background:#ffb6c1;
+color:white;
+margin:6px;
+cursor:pointer;
+font-size:clamp(14px,3vw,18px);
+}
+
+.heart{
+position:fixed;
+color:red;
+font-size:20px;
+animation:floatHeart 4s linear infinite;
+}
+
+@keyframes floatHeart{
+0%{transform:translateY(0);opacity:1}
+100%{transform:translateY(-800px);opacity:0}
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+pointer-events:none;
+}
+
+/* ẢNH TROLL RESPONSIVE */
+#trollImg{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100vw;
+height:100vh;
+object-fit:contain;
+background:black;
+z-index:999999;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NHẠC NỀN -->
+<audio id="bgMusic" loop>
+<source src="https://cdn.pixabay.com/audio/2022/01/18/audio_d0c6ff1d2d.mp3" type="audio/mp3">
+</audio>
+
+<!-- TIẾNG CƯỜI -->
+<audio id="trollSound" src="https://www.myinstants.com/media/sounds/evil-laugh.mp3"></audio>
+
+<canvas id="firework"></canvas>
+
+<img id="trollImg" src="https://i.pinimg.com/736x/4f/5a/0f/4f5a0fd0cdb680825311d646b33ac322.jpg">
+
+<div class="container" id="mainContent">
+
+<h1>Happy Valentine 💕</h1>
+
+<div class="cardScene">
+<div class="card" id="loveCard" onclick="openCard()">
+
+<div class="cardSide left">💌</div>
+<div class="cardSide right">💌</div>
+
+<div class="innerContent">
+
+<p class="line">Ngày 14/2 anh muốn gửi tới em điều đặc biệt ❤️</p>
+<p class="line">Chúc em luôn vui vẻ và hạnh phúc</p>
+<p class="line">Cảm ơn em đã xuất hiện trong cuộc đời anh</p>
+<p class="line">Anh mong em sẽ thích món quà nhỏ này</p>
+
+<button class="nextBtn" onclick="showChoice(event)">Bấm tiếp</button>
+
+<div class="choice" id="choiceBox">
+<p>Em thích món quà này không?</p>
+<button onclick="yesLove()">Có 😘</button>
+<button id="noBtn">Không 😝</button>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+
+<script>
+
+function openCard(){
+document.getElementById("loveCard").classList.add("open");
+document.getElementById("bgMusic").play();
+setInterval(createHeart,300);
+}
+
+function createHeart(){
+let heart=document.createElement("div");
+heart.className="heart";
+heart.innerHTML="❤️";
+heart.style.left=Math.random()*100+"vw";
+heart.style.bottom="0";
+document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),4000);
+}
+
+function showChoice(e){
+e.stopPropagation();
+document.querySelectorAll(".line").forEach(el=>el.style.display="none");
+document.getElementById("choiceBox").style.display="block";
+}
+
+const noBtn=document.getElementById("noBtn");
+
+function runAway(){
+noBtn.style.position="fixed";
+noBtn.style.left=Math.random()*window.innerWidth+"px";
+noBtn.style.top=Math.random()*window.innerHeight+"px";
+}
+
+noBtn.addEventListener("mouseenter",runAway);
+noBtn.addEventListener("touchstart",runAway);
+
+/* CANVAS RESPONSIVE */
+const canvas=document.getElementById("firework");
+const ctx=canvas.getContext("2d");
+
+function resizeCanvas(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize",resizeCanvas);
+
+let fireworks=[];
+
+function createFirework(){
+fireworks.push({
+x:Math.random()*canvas.width,
+y:canvas.height,
+vy:-(12+Math.random()*6),
+exploded:false,
+particles:[]
+});
+}
+
+function explode(f){
+for(let i=0;i<120;i++){
+let angle=Math.random()*Math.PI*2;
+let speed=Math.random()*6;
+
+f.particles.push({
+x:f.x,
+y:f.y,
+vx:Math.cos(angle)*speed,
+vy:Math.sin(angle)*speed,
+life:100
+});
+}
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+fireworks.forEach(f=>{
+if(!f.exploded){
+ctx.fillRect(f.x,f.y,3,10);
+f.y+=f.vy;
+if(f.y<canvas.height*0.3){
+explode(f);
+f.exploded=true;
+}
+}
+
+f.particles.forEach((p,i)=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,2,0,Math.PI*2);
+ctx.fill();
+p.x+=p.vx;
+p.y+=p.vy;
+p.life--;
+if(p.life<=0) f.particles.splice(i,1);
+});
+});
+
+requestAnimationFrame(animate);
+}
+animate();
+
+let fireInterval;
+
+function yesLove(){
+
+fireInterval=setInterval(createFirework,400);
+
+setTimeout(()=>{
+
+clearInterval(fireInterval);
+
+document.getElementById("mainContent").style.display="none";
+canvas.style.display="none";
+
+document.getElementById("trollImg").style.display="block";
+
+let troll=document.getElementById("trollSound");
+troll.play();
+
+setTimeout(()=>{
+troll.pause();
+troll.currentTime=0;
+},5000);
+
+},5000);
+
+}
+
+</script>
+</body>
+</html>
